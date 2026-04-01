@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Shryxa",
+  title: "shryxa",
   description: "AI-Centric Engineering House | Full-Stack, B2B AI, and Professional Solutions",
 };
 
