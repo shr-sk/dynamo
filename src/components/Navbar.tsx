@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useScroll, useMotionValueEvent } from "framer-motion";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import Image from "next/image";
@@ -21,6 +21,17 @@ const navLinks = [
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const { scrollY } = useScroll();
+
+  useMotionValueEvent(scrollY, "change", (latest) => {
+    const previous = scrollY.getPrevious() ?? 0;
+    if (latest > previous && latest > 50) {
+      setHidden(true);
+    } else {
+      setHidden(false);
+    }
+  });
 
   useEffect(() => {
     const handleScroll = () => {
@@ -31,7 +42,13 @@ export default function Navbar() {
   }, []);
 
   return (
-    <nav
+    <motion.nav
+      variants={{
+        visible: { y: 0 },
+        hidden: { y: "-100%" },
+      }}
+      animate={hidden ? "hidden" : "visible"}
+      transition={{ duration: 0.3, ease: "circOut" }}
       className={cn(
         "fixed top-0 left-0 right-0 z-[100] transition-all duration-500 ease-in-out px-6 py-6",
         scrolled ? "py-4" : "py-8"
@@ -95,14 +112,14 @@ export default function Navbar() {
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
-            className="absolute top-full left-6 right-6 mt-4 glass border border-white/20 md:hidden p-8 rounded-[3rem] shadow-2xl flex flex-col gap-6"
+            className="absolute top-full left-4 right-4 mt-4 glass border border-white/20 md:hidden p-8 rounded-[3rem] shadow-2xl flex flex-col gap-6"
           >
             {navLinks.map((link) => (
               <a
                 key={link.name}
                 href={link.href}
                 onClick={() => setIsOpen(false)}
-                className="text-xl font-black uppercase tracking-widest text-brand-text hover:text-brand-indigo transition-colors"
+                className="text-2xl font-black uppercase tracking-widest text-brand-text hover:text-brand-indigo transition-colors py-2 border-b border-zinc-100/50"
               >
                 {link.name}
               </a>
@@ -110,13 +127,13 @@ export default function Navbar() {
             <a
               href="#contact"
               onClick={() => setIsOpen(false)}
-              className="w-full py-5 bg-brand-indigo text-white rounded-2xl text-center font-black uppercase tracking-widest text-lg shadow-xl"
+              className="w-full py-6 bg-brand-indigo text-white rounded-2xl text-center font-black uppercase tracking-widest text-xl shadow-xl mt-4"
             >
               Get Started
             </a>
           </motion.div>
         )}
       </AnimatePresence>
-    </nav>
+    </motion.nav>
   );
 }
